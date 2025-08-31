@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculator</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background-color: #1e272e;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .calculator {
+      background: #2f3640;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+      width: 340px;
+    }
+
+    #display {
+      width: 100%;
+      height: 60px;
+      font-size: 28px;
+      text-align: right;
+      margin-bottom: 15px;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background-color: #dcdde1;
+      color: #2f3640;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 18px;
+      font-size: 20px;
+      border: none;
+      border-radius: 8px;
+      background-color: #7f8fa6;
+      color: white;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn:hover {
+      background-color: #718093;
+    }
+
+    .operator {
+      background-color: #f39c12;
+    }
+
+    .operator:hover {
+      background-color: #e67e22;
+    }
+
+    .equal {
+      grid-column: span 2;
+      background-color: #44bd32;
+      color: white;
+    }
+
+    .equal:hover {
+      background-color: #2ecc71;
+    }
+
+    #clear {
+      background-color: #e74c3c;
+    }
+
+    #clear:hover {
+      background-color: #c0392b;
+    }
+
+    #backspace {
+      background-color: #fbc531;
+      color: #2f3640;
+    }
+
+    #backspace:hover {
+      background-color: #e1b12c;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <input type="text" id="display" disabled />
+    <div class="buttons">
+      <button class="btn" id="clear">C</button>
+      <button class="btn" id="backspace">⌫</button>
+      <button class="btn operator" data-value="^">xʸ</button>
+      <button class="btn operator" data-value="/">÷</button>
+
+      <button class="btn" data-value="7">7</button>
+      <button class="btn" data-value="8">8</button>
+      <button class="btn" data-value="9">9</button>
+      <button class="btn operator" data-value="*">×</button>
+
+      <button class="btn" data-value="4">4</button>
+      <button class="btn" data-value="5">5</button>
+      <button class="btn" data-value="6">6</button>
+      <button class="btn operator" data-value="-">−</button>
+
+      <button class="btn" data-value="1">1</button>
+      <button class="btn" data-value="2">2</button>
+      <button class="btn" data-value="3">3</button>
+      <button class="btn operator" data-value="+">+</button>
+
+      <button class="btn" data-value="0">0</button>
+      <button class="btn" data-value=".">.</button>
+      <button class="btn equal" id="equals">=</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    const buttons = document.querySelectorAll('.btn');
+    const clearButton = document.getElementById('clear');
+    const equalsButton = document.getElementById('equals');
+    const backspaceButton = document.getElementById('backspace');
+
+    let currentInput = '';
+
+    buttons.forEach(button => {
+      const value = button.getAttribute('data-value');
+      if (value) {
+        button.addEventListener('click', () => {
+          currentInput += value;
+          display.value = currentInput;
+        });
+      }
+    });
+
+    clearButton.addEventListener('click', () => {
+      currentInput = '';
+      display.value = '';
+    });
+
+    backspaceButton.addEventListener('click', () => {
+      currentInput = currentInput.slice(0, -1);
+      display.value = currentInput;
+    });
+
+    equalsButton.addEventListener('click', () => {
+      try {
+        let expression = currentInput;
+        if (expression.includes('^')) {
+          const parts = expression.split('^');
+          if (parts.length === 2) {
+            const base = parseFloat(parts[0]);
+            const exponent = parseFloat(parts[1]);
+            const result = Math.pow(base, exponent);
+            display.value = result;
+            currentInput = result.toString();
+            return;
+          }
+          throw new Error("Invalid exponent format");
+        }
+        const result = eval(expression);
+        display.value = result;
+        currentInput = result.toString();
+      } catch {
+        display.value = 'Error';
+        currentInput = '';
+      }
+    });
+  </script>
+</body>
+</html>
